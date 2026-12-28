@@ -22,6 +22,12 @@ import java.nio.ByteOrder
  * 16-byte entries, then download one activity/wellness file at a time. Each
  * successful file is archived on the watch with `SET_FILE_FLAGS (5008)` so it
  * is not listed again on the next sync.
+ *
+ * With [keepFilesPending] set (fork setting), the archive step is skipped
+ * instead: files stay pending on the watch — and within Garmin Connect's
+ * reach — even after a successful local import. Already-imported files are
+ * filtered by [Entry.uid] before download, so a pending file is listed again
+ * but never re-transferred or re-imported.
  */
 internal class LegacySync(
     private val session: GarminSession,
@@ -51,6 +57,13 @@ internal class LegacySync(
     private val directoryFilter: Int = FILTER_ONLY_NEW,
     /** When true, log the directory only and never download or archive. */
     private val fullScan: Boolean = false,
+    /**
+     * Fork setting: after a successful import, leave the file pending on the
+     * watch instead of archiving it, so Garmin Connect can still fetch it.
+     * Known-uid filtering in [parseDirectory] keeps already-imported files
+     * from being downloaded twice.
+     */
+    private val keepFilesPending: Boolean = false,
 ) {
     private enum class Phase {
         IDLE,
@@ -433,8 +446,15 @@ internal class LegacySync(
         doneCount++
         reportProgress()
         if (success) {
-            log("LEGACY: ${entry.typeName} index=${entry.fileIndex} imported; archiving on watch")
-            sendArchive(entry.fileIndex)
+            if (keepFilesPending) {
+                log(
+                    "LEGACY: ${entry.typeName} index=${entry.fileIndex} imported; " +
+                        "keeping it pending on the watch (fork setting, no archive)",
+                )
+            } else {
+                log("LEGACY: ${entry.typeName} index=${entry.fileIndex} imported; archiving on watch")
+                sendArchive(entry.fileIndex)
+            }
         } else {
             log(
                 "LEGACY: ${entry.typeName} index=${entry.fileIndex} not archived; " +

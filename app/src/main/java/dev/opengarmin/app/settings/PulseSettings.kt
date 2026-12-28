@@ -75,6 +75,17 @@ class PulseSettings(context: Context) {
         prefs.getBoolean(KEY_PERIODIC_CHARGING_ONLY, dev.opengarmin.app.sync.SyncPolicy.DEFAULT_CHARGING_ONLY),
     )
         private set
+    /**
+     * Fork setting (fbns): after a successful import, leave the file pending
+     * on the watch instead of archiving it, so Garmin Connect can still fetch
+     * it. Default on while trialling the fork; already-imported files are
+     * filtered by uid and never re-downloaded. Turn off for long-term use —
+     * unarchived files pile up on the watch.
+     */
+    var keepFilesPendingOnWatch by mutableStateOf(
+        prefs.getBoolean(KEY_KEEP_FILES_PENDING, true),
+    )
+        private set
     var lastSyncAttemptAt by mutableStateOf(
         prefs.getLong(KEY_LAST_ATTEMPT, 0L).takeIf { it > 0L },
     )
@@ -134,6 +145,7 @@ class PulseSettings(context: Context) {
                 prefs.getInt(KEY_PERIODIC_INTERVAL, dev.opengarmin.app.sync.SyncPolicy.DEFAULT_INTERVAL_MINUTES),
             )
             KEY_PERIODIC_CHARGING_ONLY -> periodicSyncChargingOnly = prefs.getBoolean(KEY_PERIODIC_CHARGING_ONLY, false)
+            KEY_KEEP_FILES_PENDING -> keepFilesPendingOnWatch = prefs.getBoolean(KEY_KEEP_FILES_PENDING, true)
             KEY_DIAGNOSTICS_UNLOCKED -> diagnosticsUnlocked = prefs.getBoolean(KEY_DIAGNOSTICS_UNLOCKED, false)
             KEY_APP_LANGUAGE -> {
                 appLanguage = AppLanguage.fromTag(prefs.getString(KEY_APP_LANGUAGE, AppLanguage.SYSTEM.tag))
@@ -173,6 +185,11 @@ class PulseSettings(context: Context) {
     fun updatePeriodicSyncChargingOnly(value: Boolean) {
         periodicSyncChargingOnly = value
         prefs.edit().putBoolean(KEY_PERIODIC_CHARGING_ONLY, value).apply()
+    }
+
+    fun updateKeepFilesPendingOnWatch(value: Boolean) {
+        keepFilesPendingOnWatch = value
+        prefs.edit().putBoolean(KEY_KEEP_FILES_PENDING, value).apply()
     }
 
     fun updateStepGoal(value: Int) {
@@ -357,6 +374,7 @@ class PulseSettings(context: Context) {
         private const val KEY_PERIODIC_ENABLED = "periodic_sync_enabled"
         private const val KEY_PERIODIC_INTERVAL = "periodic_sync_interval"
         private const val KEY_PERIODIC_CHARGING_ONLY = "periodic_sync_charging_only"
+        private const val KEY_KEEP_FILES_PENDING = "keep_files_pending_on_watch"
         private const val KEY_LAST_ATTEMPT = "last_sync_attempt_at"
         private const val KEY_LAST_DURATION = "last_sync_duration_ms"
         private const val KEY_LAST_TRIGGER = "last_sync_trigger"

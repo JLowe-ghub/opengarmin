@@ -492,6 +492,28 @@ fun SettingsScreen(
                     color = PulseColors.TextMuted,
                 )
                 PrimaryButton("Audit watch file list", onAuditWatchFiles)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(PulseSpacing.md),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Keep files pending on watch",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PulseColors.Text,
+                        )
+                        Text(
+                            "Fork setting, on by default: imported files are not marked as synced on the watch, so Garmin Connect can still fetch them. Activities download once; the watch re-sends its small daily wellness files and the app merges them without duplicates. Turn off for long-term use — unarchived files pile up on the watch.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PulseColors.TextMuted,
+                        )
+                    }
+                    Switch(
+                        checked = settings.keepFilesPendingOnWatch,
+                        onCheckedChange = { settings.updateKeepFilesPendingOnWatch(it) },
+                    )
+                }
             }
         }
 

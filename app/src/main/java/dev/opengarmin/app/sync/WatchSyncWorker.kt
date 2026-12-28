@@ -454,6 +454,7 @@ class WatchSyncWorker(
                 log = { /* no background log: keep protocol/health payloads out of logs */ },
                 isItemKnown = { uid -> uid.isNotEmpty() && uid in knownActivities },
                 isWellnessItemKnown = { uid -> uid.isNotEmpty() && uid in knownWellness },
+                keepFilesPending = settings.keepFilesPendingOnWatch,
                 onFinished = { _, decoded, itemUid ->
                     noteProgress()
                     queueActivityImport(decoded, itemUid)

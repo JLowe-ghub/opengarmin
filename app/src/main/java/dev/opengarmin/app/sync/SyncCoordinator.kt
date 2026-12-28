@@ -59,6 +59,8 @@ class SyncCoordinator(
      * both normal syncs and audits.
      */
     private val auditOnly: () -> Boolean = { false },
+    /** Fork setting: leave successfully imported files pending on the watch. */
+    private val keepFilesPending: Boolean = false,
     private val onUpToDate: () -> Unit,
     /** A failure in the legacy (pre-GDI) file-transfer path; user-facing. */
     private val onSyncError: (String) -> Unit = {},
@@ -601,6 +603,7 @@ class SyncCoordinator(
             onError = onSyncError,
             directoryFilter = if (audit) LegacySync.FILTER_NO_FILTER else LegacySync.FILTER_ONLY_NEW,
             fullScan = audit,
+            keepFilesPending = keepFilesPending,
         )
         legacy = sync
         sync.start()

@@ -846,6 +846,9 @@ object AppStrings {
             "Recupero: importa un file FIT che l'orologio non espone più. Il file resta su questo dispositivo.",
         "Import FIT file" to "Importa file FIT",
         "Audit watch file list" to "Controlla l'elenco file dell'orologio",
+        "Keep files pending on watch" to "Mantieni i file in sospeso sull'orologio",
+        "Fork setting, on by default: imported files are not marked as synced on the watch, so Garmin Connect can still fetch them. Activities download once; the watch re-sends its small daily wellness files and the app merges them without duplicates. Turn off for long-term use — unarchived files pile up on the watch." to
+            "Impostazione del fork, attiva per impostazione predefinita: i file importati non vengono segnati come sincronizzati sull'orologio, quindi Garmin Connect può ancora recuperarli. Le attività vengono scaricate una volta; l'orologio reinvia i suoi piccoli file giornalieri di benessere e l'app li unisce senza duplicati. Disattiva per l'uso a lungo termine: i file non archiviati si accumulano sull'orologio.",
         "Garmin Connect" to "Garmin Connect",
         "Background sync" to "Sincronizzazione in background",
         "Periodic sync" to "Sincronizzazione periodica",

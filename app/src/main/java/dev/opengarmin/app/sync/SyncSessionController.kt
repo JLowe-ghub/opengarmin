@@ -280,6 +280,7 @@ class SyncSessionController(
                 importer.importWellness(decoded, type, itemUid, onResult)
             },
             auditOnly = { syncFullScan },
+            keepFilesPending = settings.keepFilesPendingOnWatch,
             onUpToDate = {
                 cancelWatchdog()
                 ui.activityProgress = null
